@@ -1,63 +1,211 @@
-<div class="container mt-5">
+<div class="container py-5">
 
-    <!-- SETUP -->
-    <div *ngIf="stage === 'setup'">
-      <h2>AI JavaScript Mentor 🚀</h2>
-  
-      <label>Language</label>
-      <select [(ngModel)]="language" class="form-control mb-3">
-        <option>JavaScript</option>
-        <option>TypeScript</option>
-      </select>
-  
-      <label>Level</label>
-      <select [(ngModel)]="level" class="form-control mb-3">
-        <option>Beginner</option>
-        <option>Intermediate</option>
-        <option>Advanced</option>
-      </select>
-  
-      <button class="btn btn-primary" (click)="start()">Start Learning</button>
+  <!-- ===================== SETUP ===================== -->
+  <div *ngIf="stage === 'setup'" class="row justify-content-center">
+    <div class="col-md-6">
+
+      <div class="card shadow-sm border-0">
+        <div class="card-body p-4">
+
+          <h3 class="text-center mb-4">
+            <i class="bi bi-code-slash me-2"></i>
+            Learn Programming with AI Mentor
+          </h3>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">
+              <i class="bi bi-cpu me-2"></i>
+              Language
+            </label>
+            <select [(ngModel)]="language" class="form-select">
+              <option>JavaScript</option>
+              <option>Python</option>
+            </select>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label fw-semibold">
+              <i class="bi bi-bar-chart-line me-2"></i>
+              Level
+            </label>
+            <select [(ngModel)]="level" class="form-select">
+              <option>Beginner</option>
+              <option>Intermediate</option>
+              <option>Advanced</option>
+            </select>
+          </div>
+
+          <div class="d-grid">
+            <button class="btn btn-primary btn-lg" (click)="start()">
+              <i class="bi bi-rocket-takeoff me-2"></i>
+              Start Learning
+            </button>
+          </div>
+
+        </div>
+      </div>
+
     </div>
-  
-    <!-- LEARNING -->
-    <div *ngIf="stage === 'learning'">
-      <h4>Explanation</h4>
-      <p>{{ explanation }}</p>
-  
-      <h4>Problem</h4>
-      <p>{{ problem }}</p>
-  
-      <textarea [(ngModel)]="userCode"
-                class="form-control"
-                rows="8"
-                placeholder="Write your solution here..."></textarea>
-  
-      <button class="btn btn-success mt-3" (click)="submit()">Submit Solution</button>
-    </div>
-  
-    <!-- RESULT -->
-    <div *ngIf="stage === 'result'">
-      <h4>Correctness</h4>
-      <p>{{ evaluation?.correctness }}</p>
-  
-      <h4>Mistakes</h4>
-      <p>{{ evaluation?.mistakes }}</p>
-  
-      <h4>Improved Solution</h4>
-      <pre>{{ evaluation?.improved_solution }}</pre>
-  
-      <h4>Rating</h4>
-      <p>{{ evaluation?.rating }}</p>
-  
-      <h4>Encouragement</h4>
-      <p>{{ evaluation?.encouragement }}</p>
-  
-      <h4>Next Topic</h4>
-      <p>{{ evaluation?.next_topic }}</p>
-  
-      <button class="btn btn-primary mt-3" (click)="nextTopic()">Start New Topic</button>
-    </div>
-  
   </div>
+
+  <!-- ===================== LEARNING ===================== -->
+  <div *ngIf="(stage === 'learning') && !loading" class="row">
+    <div class="col-lg-10 mx-auto">
+
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4>
+          <i class="bi bi-journal-code me-2"></i>
+          Practice Session
+        </h4>
+        <span class="badge bg-secondary">
+          <i class="bi bi-award me-1"></i>
+          {{ level }}
+        </span>
+      </div>
+
+      <!-- Explanation -->
+      <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+          <h6 class="">
+            <i class="bi bi-lightbulb me-2 text-warning"></i>
+            Explanation
+          </h6>
+          <p class="mb-0">{{ explanation }}</p>
+        </div>
+      </div>
+
+      <!-- Problem -->
+      <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+          <h6 class="">
+            <i class="bi bi-puzzle me-2 text-info"></i>
+            Problem
+          </h6>
+          <p class="mb-0">{{ problem }}</p>
+        </div>
+      </div>
+
+      <!-- Code Editor -->
+      <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+          <h6 class="mb-3">
+            <i class="bi bi-terminal me-2"></i>
+            Your Solution 
+            <span class="ms-2">
+              <i 
+                class="bi" 
+                [ngClass]="{
+                  'bi-file-code text-warning': language === 'JavaScript',
+                  'bi-file-earmark-code text-primary': language === 'Python'
+                }"
+              ></i>
+              {{ language }}
+            </span>
+          </h6>
+          <div #editor class="editor-box"></div>
+        </div>
+      </div>
+
+      <div class="text-end">
+        <button class="btn btn-success btn-lg px-4" (click)="submit()">
+          <i class="bi bi-check-circle me-2"></i>
+          Submit Solution
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- ===================== RESULT ===================== -->
+  <div *ngIf="stage === 'result'" class="row">
+    <div class="col-lg-10 mx-auto">
+
+      <div class="card shadow-sm border-0">
+        <div class="card-body p-4">
+
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5>
+              <i class="bi bi-clipboard-check me-2"></i>
+              Evaluation Result
+            </h5>
+            <span class="badge bg-primary">
+              <i class="bi bi-star-fill me-1"></i>
+              {{ evaluation?.rating }}
+            </span>
+          </div>
+
+          <hr>
+
+          <h6 class="text-success">
+            <i class="bi bi-check-circle me-2"></i>
+            Correctness
+          </h6>
+          <p>{{ evaluation?.correctness }}</p>
+
+          <h6 class="text-danger">
+            <i class="bi bi-x-circle me-2"></i>
+            Mistakes
+          </h6>
+          <p>{{ evaluation?.mistakes }}</p>
+
+          <h6 class="text-info">
+            <i class="bi bi-code-square me-2"></i>
+            Improved Solution
+          </h6>
+          <pre class="bg-light p-3 rounded small">
+{{ evaluation?.improved_solution }}
+          </pre>
+
+          <h6 class="text-warning">
+            <i class="bi bi-emoji-smile me-2"></i>
+            Encouragement
+          </h6>
+          <p>{{ evaluation?.encouragement }}</p>
+
+          <h6 class="text-secondary">
+            <i class="bi bi-arrow-right-circle me-2"></i>
+            Next Topic
+          </h6>
+          <p>{{ evaluation?.next_topic }}</p>
+
+          <div class="text-end mt-4">
+            <button class="btn btn-primary" (click)="nextTopic()">
+              <i class="bi bi-arrow-repeat me-2"></i>
+              Next Topic
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+
+
+
+
+  <!-- ===================== LOADING ===================== -->
+  <!-- ================= OVERLAY LOADER ================= -->
+  <div *ngIf="loading" class="loading-overlay">
+    <div class="loading-box text-center">
   
+      <div class="spinner-border text-primary mb-4"
+           role="status"
+           style="width: 3rem; height: 3rem;">
+      </div>
+  
+      <h5 class="fw-semibold mb-2">
+        <i class="bi bi-robot me-2 text-primary"></i>
+        AI is thinking...
+      </h5>
+  
+      <p class="small mb-0" *ngIf="loadingMessage">
+        {{loadingMessage}}
+      </p>
+  
+    </div>
+  </div>

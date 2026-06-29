@@ -21,4 +21,9 @@ export class MentorService {
   evaluateSolution(payload: any): Observable<any> {
     return this.http.post(`${this.baseUrl}/evaluate`, payload);
   }
+
+  nextTopic(payload: any) {
+    return this.http.post(`${this.baseUrl}/next`, payload);
+  }
+  
 }
